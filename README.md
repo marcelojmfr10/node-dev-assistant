@@ -238,3 +238,70 @@ dev-assistant/
 ├── package.json
 └── tsconfig.json
 ```
+
+<!-- docs:arquitectura -->
+
+---
+
+# Arquitectura del proyecto
+
+## Stack
+
+- TypeScript 5.9.3
+- OpenAI SDK 6.32.0
+- Anthropic SDK 0.80.0
+
+## Arquitectura
+
+- Ingesta: documentos → chunks → embeddings OpenAI → SQLite vectorial.
+- Consulta: retriever → contexto → Claude, con bucle de herramientas.
+
+### Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `src/chat/` | CLI y conversación |
+| `src/llm/` | Cliente Anthropic, prompts, streaming |
+| `src/rag/` | chunker, embeddings, ingest, retriever, vector-store |
+| `src/agent/ · src/tools/` | Agente, registro y ejecución de herramientas |
+| `src/security/` | Guardrails |
+| `data/` | Base vectorial `sqlite-vec` |
+
+## Puesta en marcha
+
+```bash
+pnpm install
+cp .env.template .env   # completar valores
+pnpm run ingest
+pnpm run dev
+```
+
+### Variables de entorno
+
+Definidas a partir de `.env.template`:
+
+- `ANTHROPIC_API_KEY`
+- `OPENAI_API_KEY`
+- `MODEL_PROVIDER`
+- `ANTHROPIC_MODEL`
+- `OPENAI_MODEL`
+- `OPENAI_EMBEDDING_MODEL`
+- `DOCS_PATH`
+- `DB_PATH`
+- `RAG_TOP_K`
+
+## Scripts
+
+| Comando | Ejecuta |
+|---|---|
+| `pnpm run dev` | `tsx src/index.ts` |
+| `pnpm start` | `tsx src/index.ts` |
+| `pnpm run review` | `tsx src/exercises/code-reviewer.ts` |
+| `pnpm run ingest` | `tsx src/rag/ingest.ts` |
+| `pnpm run demo` | `tsx src/agent/demo.ts` |
+| `pnpm run build` | `tsc` |
+| `pnpm run typecheck` | `tsc --noEmit` |
+
+## Notas
+
+- Ejecutar `ingest` antes de preguntar sobre documentos.
